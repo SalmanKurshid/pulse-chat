@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out-tsc/
+build/
+
+# Environment / secrets — keep .env.example, ignore real .env files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Caches
+.angular/cache/
+.cache/
+*.tsbuildinfo
+coverage/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.idea/

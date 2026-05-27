@@ -1,0 +1,110 @@
+<div class="chat-layout">
+  <!-- Sidebar: channels + user -->
+  <aside class="sidebar">
+    <header class="sidebar-header">
+      <span class="logo">💬</span>
+      <h2>Pulse</h2>
+    </header>
+
+    <div class="channels-head">
+      <span>Channels</span>
+      <button class="icon-btn" (click)="showNewChannel.set(!showNewChannel())" title="New channel">+</button>
+    </div>
+
+    @if (showNewChannel()) {
+      <form class="new-channel" (ngSubmit)="createChannel()">
+        <input
+          [ngModel]="newChannelName()"
+          (ngModelChange)="newChannelName.set($event)"
+          name="newChannelName"
+          placeholder="channel-name"
+          autofocus
+        />
+      </form>
+    }
+
+    <nav class="channel-list">
+      @for (channel of channels(); track channel.id) {
+        <button
+          class="channel"
+          [class.active]="channel.id === activeChannelId()"
+          (click)="selectChannel(channel.id)"
+        >
+          <span class="hash">#</span>{{ channel.name }}
+        </button>
+      } @empty {
+        <p class="empty-hint">No channels yet. Create one with +</p>
+      }
+    </nav>
+
+    <footer class="user-bar">
+      <span class="avatar" [style.background]="user()?.avatarColor">
+        {{ user()?.username?.charAt(0)?.toUpperCase() }}
+      </span>
+      <span class="username">{{ user()?.username }}</span>
+      <button class="logout" (click)="logout()" title="Log out">⏻</button>
+    </footer>
+  </aside>
+
+  <!-- Main: messages -->
+  <main class="conversation">
+    @if (activeChannel(); as channel) {
+      <header class="conversation-header">
+        <h3><span class="hash">#</span>{{ channel.name }}</h3>
+        @if (channel.description) {
+          <p>{{ channel.description }}</p>
+        }
+      </header>
+
+      <div class="messages">
+        @if (loadingMessages()) {
+          <p class="state">Loading messages…</p>
+        } @else {
+          @for (message of messages(); track message.id) {
+            <div class="message" [class.own]="isOwnMessage(message)">
+              <span class="avatar" [style.background]="message.author.avatarColor">
+                {{ message.author.username.charAt(0).toUpperCase() }}
+              </span>
+              <div class="bubble">
+                <div class="meta">
+                  <span class="author">{{ message.author.username }}</span>
+                  <span class="time">{{ message.createdAt | date: 'shortTime' }}</span>
+                </div>
+                <p class="body">{{ message.body }}</p>
+              </div>
+            </div>
+          } @empty {
+            <p class="state">No messages yet — say hello! 👋</p>
+          }
+        }
+        <div #scrollAnchor></div>
+      </div>
+
+      <div class="typing-row">
+        @if (typingUsers().length > 0) {
+          <span class="typing">
+            {{ typingUsers().join(', ') }}
+            {{ typingUsers().length === 1 ? 'is' : 'are' }} typing…
+          </span>
+        }
+      </div>
+
+      <form class="composer" (ngSubmit)="send()">
+        <input
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          (input)="onDraftInput()"
+          name="draft"
+          placeholder="Message #{{ channel.name }}"
+          autocomplete="off"
+        />
+        <button type="submit" [disabled]="!draft().trim()">Send</button>
+      </form>
+    } @else {
+      <div class="placeholder">
+        <span class="logo">💬</span>
+        <p>Select a channel to start chatting.</p>
+      </div>
+    }
+  </main>
+</div>
